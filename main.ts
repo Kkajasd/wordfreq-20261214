@@ -10,8 +10,12 @@ const fs = require('node:fs');
 // not) can never merge two different words.
 function solve(buf) {
   const n = buf.length;
+  // cap ~ n/8 measured fastest across vocab sizes (smaller tables cost less
+  // to allocate/zero; grow() covers vocab-heavy inputs). State-machine scan
+  // and hash mixing were both measured slower, so the nested-loop scan and
+  // plain multiplicative index stay.
   let cap = 1024;
-  while (cap < n / 4) cap <<= 1;
+  while (cap < n / 8) cap <<= 1;
   let mask = cap - 1;
   let keys = new Float64Array(cap); // 0 empty; >0 encoded short word; <0 long-word hash
   let counts = new Uint32Array(cap);
